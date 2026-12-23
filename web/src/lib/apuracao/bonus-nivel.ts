@@ -71,17 +71,57 @@ function maiorPatamarAtingido<T extends { placas: number }>(
 
 // Líderes de equipe: o bônus por nível e o nível de gestão deles contam as placas ativadas da
 // EQUIPE inteira (as do próprio líder + as dos colegas da mesma `cod_equipe`), não só as
-// individuais. Confirmado pelo Samuel/cliente em 05-06/10/2026 para três líderes. O mapa é
-// `cod_consultor → cod_equipe`; a equipe é conferida contra a do Ileva na hora de gerar, então
-// se o líder trocar de equipe o bônus volta a ser individual. A premiação individual
-// (R$50/placa a partir de 10) continua usando só as placas do próprio.
-// Marcos Cabral (#19) chegou a ser tratado como "sem bônus" em 05/10/2026 (e recebeu R$600 em
-// 07/2026 e 08/2026, já enviados à Omie, contando só as placas próprias); o cliente corrigiu em
-// 06/10/2026: ele recebe, com a equipe somada.
-export const LIDERES_DE_EQUIPE: Readonly<Record<number, number>> = {
-  296: 24, // Lara — Equipe Alfa
-  19: 7, // Marcos Aurélio Vieira Cabral — equipe "Marcos Cabral"
-  9: 4, // Sanderlan Martins Gomes — equipe "Master"
+// individuais. A equipe do líder é conferida contra a do Ileva na hora de gerar, então se o líder
+// trocar de equipe o bônus volta a ser individual. A premiação individual (R$50/placa a partir de
+// 10) continua usando só as placas do próprio.
+//
+// O Ileva não tem hierarquia entre equipes (cada consultor está em UMA `cod_equipe`, e a equipe
+// não tem "equipe de cima"). Quando alguém de dentro da equipe de um líder monta a própria equipe,
+// o Ileva cria uma equipe nova e move a pessoa pra ela — e as placas dela sumiam da conta do líder
+// de cima. `membrosDeOutraEquipe` liga essas pessoas de volta: as placas INDIVIDUAIS delas contam
+// pro líder da equipe indicada (as da equipe delas não — essas são só delas).
+export interface RegrasEquipes {
+  // cod_consultor do líder → cod_equipe que ele lidera no Ileva.
+  lideres: Readonly<Record<number, number>>
+  // cod_equipe → consultores de OUTRA equipe no Ileva cujas placas individuais também contam pro
+  // líder desta equipe.
+  membrosDeOutraEquipe: Readonly<Record<number, readonly number[]>>
+}
+
+// Até 11/2026. Confirmado pelo Samuel/cliente em 05-06/10/2026. Marcos Cabral (#19) chegou a ser
+// tratado como "sem bônus" em 05/10/2026 (e recebeu R$600 em 07/2026 e 08/2026, já enviados à
+// Omie, contando só as placas próprias); o cliente corrigiu em 06/10/2026: ele recebe, com a
+// equipe somada. Mantido pra que regerar um mês antigo (já pago) não mude o valor.
+const REGRAS_EQUIPES_ATE_NOV_2026: RegrasEquipes = {
+  lideres: {
+    296: 24, // Lara — Equipe Alfa
+    19: 7, // Marcos Aurélio Vieira Cabral — equipe "Marcos Cabral"
+    9: 4, // Sanderlan Martins Gomes — equipe "Master"
+  },
+  membrosDeOutraEquipe: {},
+}
+
+// A partir de 12/2026. Áudio do cliente (23/12/2026), depois de uma "limpa" nas equipes do Ileva:
+// só Marcos, Sanderlan e Maria Vitória têm equipe; dentro da equipe do Marcos, a Sônia tem a
+// própria equipe. "O Marcos vai receber do pessoal da equipe dele e as da Sônia. A Sônia vai
+// receber as dela e da equipe dela. As da equipe da Sônia não têm nada a ver com a equipe do
+// Marcos." A Lara (Equipe Alfa) não foi citada no áudio, mas a equipe dela continua no Ileva —
+// mantida como líder a pedido do Samuel (23/12/2026) até o cliente confirmar se sai ou não.
+const REGRAS_EQUIPES_DESDE_DEZ_2026: RegrasEquipes = {
+  lideres: {
+    296: 24, // Lara — Equipe Alfa (pendente de confirmação do cliente, ver acima)
+    19: 7, // Marcos Aurélio Vieira Cabral — equipe "Marcos Cabral"
+    9: 4, // Sanderlan Martins Gomes — equipe "Master"
+    313: 26, // Maria Vitória Borges Camargo — "equipe invictus da maria vitoria"
+    162: 20, // Sônia Camilo de Aquino — "Acelerando Proteção (Sônia Aquino)"
+  },
+  membrosDeOutraEquipe: {
+    7: [162], // placas individuais da Sônia contam pro Marcos
+  },
+}
+
+export function regrasEquipes(ano: number, mes: number): RegrasEquipes {
+  return ano > 2026 || (ano === 2026 && mes >= 12) ? REGRAS_EQUIPES_DESDE_DEZ_2026 : REGRAS_EQUIPES_ATE_NOV_2026
 }
 
 // Equipes inteiras sem o bônus por nível em R$. Confirmado pelo Samuel em 05/10/2026: nenhum
@@ -100,7 +140,7 @@ export interface BonusNivel {
   qtdPlacasAtivadas: number
   patamarAtingido: number | null
   valor: number
-  // Só presentes na apuração de líder de equipe (ver LIDERES_DE_EQUIPE).
+  // Só presentes na apuração de líder de equipe (ver regrasEquipes).
   baseEquipe?: boolean
   qtdPlacasIndividuais?: number
 }

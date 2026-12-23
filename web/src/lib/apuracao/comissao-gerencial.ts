@@ -12,7 +12,18 @@ import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 // Thiago for gerada ANTES da dos outros consultores, o valor sai subestimado (não é recalculado
 // automaticamente depois). Recomendação operacional: gerar a apuração do Thiago por último,
 // depois do lote completo do mês (ver seção 6.6 do CONTEXTO_E_CHECKLIST.md).
+//
+// ENCERRADA depois da competência 10/2026 (áudio do cliente, 23/12/2026): o Thiago foi desligado
+// e o acordo dos R$2,00 por placa valia só enquanto ele estava na empresa. A última comissão paga
+// foi a de 10/2026 (enviada à Omie em 03/11/2026); ele não teve apuração em 11/2026. Meses até
+// 10/2026 continuam calculando igual se forem regerados.
 export const COD_CONSULTOR_COMISSAO_GERENCIAL_PLACAS = 302
+const ULTIMA_COMPETENCIA_COMISSAO_GERENCIAL = { ano: 2026, mes: 10 }
+
+export function comissaoGerencialVigente(ano: number, mes: number): boolean {
+  const { ano: anoFim, mes: mesFim } = ULTIMA_COMPETENCIA_COMISSAO_GERENCIAL
+  return ano < anoFim || (ano === anoFim && mes <= mesFim)
+}
 export const COD_EQUIPE_EXCLUIDA_COMISSAO_GERENCIAL = 7 // equipe "Marcos Cabral" (consultor #19)
 // Equipe separada da acima no próprio Ileva (cod_equipe próprio, 16 consultores — confirmado
 // 29/08/2026 via API real), mas da mesma "família" Marcos Cabral. Pedido do cliente

@@ -1672,3 +1672,41 @@ sistema.
     25 placas, líquido R$11.466,13) — numericamente igual ao esperado, mas sem a flag `semBonus`;
     regerar quando for conveniente. **Nenhuma** dessas apurações foi enviada à Omie ainda.
     Lara ainda **não tem chave PIX** cadastrada (bloqueia o envio à Omie).
+
+### 6.35 Equipes dentro de equipes + ordem do lote + fim da comissão do Thiago (23/12/2026)
+- [x] **Reclamação do cliente**: um consultor de dentro da equipe do Marcos que tem equipe
+      própria não aparecia na contagem de placas da equipe do Marcos. **Causa**: o Ileva não tem
+      hierarquia entre equipes — cada consultor está em UMA `cod_equipe`. Quem monta equipe própria
+      é movido pra uma equipe nova, e o líder só somava quem tinha a mesma `cod_equipe` que ele.
+      Caso real achado nos dados: a Maria Vitória (#313) saiu da Equipe Alfa (24) em 10/2026 e
+      criou a "equipe invictus da maria vitoria" (26).
+- [x] **Estrutura definida pelo cliente (áudio de 23/12/2026, depois de uma "limpa" no Ileva)**:
+      só **Marcos (#19, equipe 7)**, **Sanderlan (#9, equipe 4)** e **Maria Vitória (#313, equipe
+      26)** têm equipe. Dentro da equipe do Marcos, a **Sônia Camilo de Aquino (#162)** tem equipe
+      própria ("Acelerando Proteção", 20). O Marcos soma a equipe dele **+ as placas individuais da
+      Sônia** (não as da equipe dela); a Sônia soma as dela + a equipe dela. As demais regras de
+      bonificação continuam (inclusive a Senador Canedo sem bônus por nível).
+  - **PENDENTE — Lara (#296)**: não foi citada no áudio, mas a Equipe Alfa (24) continua no Ileva
+    (14 ativos). Mantida como líder também a partir de 12/2026 a pedido do Samuel, até o cliente
+    confirmar. Se sair, é só tirar `296: 24` de `REGRAS_EQUIPES_DESDE_DEZ_2026` **antes** de gerar
+    12/2026 (e redeploy do Trigger.dev).
+  - Código: `regrasEquipes(ano, mes)` em `bonus-nivel.ts` substitui `LIDERES_DE_EQUIPE`. **Até
+    11/2026** = regra antiga (Lara, Marcos, Sanderlan) — regerar um mês já pago não muda valor.
+    **A partir de 12/2026** = Lara, Marcos, Sanderlan, Maria Vitória e Sônia, com
+    `membrosDeOutraEquipe = { 7: [162] }`.
+  - Nenhum mês passado teria mudado com a regra nova pra Sônia: ela e o #238 (equipe 20) fizeram
+    0 placas de 08 a 11/2026.
+- [x] **Ordem do lote**: o lote gera em ordem alfabética e o líder só somava quem já estava gerado
+      ("Marcos" vem antes de "Sônia" — as placas dela nunca entrariam; em 11/2026 o Marcos foi
+      gerado com 6 placas dos colegas e a equipe terminou com 10, mesmo patamar). Agora, ao salvar
+      qualquer consultor, `atualizarBonusDosLideres` (`gerar.ts`) recalcula o bônus dos líderes que
+      contam as placas dele (equipe atual e anterior), só com dados do banco. **Apuração de líder
+      já enviada à Omie não é alterada.** Não precisa mais gerar líder por último.
+- [x] **Comissão de gerência do Thiago (#302, R$2/placa) encerrada**: ele foi desligado; o acordo
+      valia enquanto estava na empresa. Vale até a competência **10/2026** (última paga, enviada à
+      Omie em 03/11/2026) — `comissaoGerencialVigente` em `comissao-gerencial.ts`. O card some das
+      telas a partir de 11/2026.
+- `tsc` e `eslint` limpos. Testado com dado real só em leitura (regras por competência, soma com
+  membro de outra equipe sem contar ninguém 2x, bônus do Marcos/Lara/Maria Vitória/Senador Canedo,
+  líder já pago na Omie congelado). O caminho que **escreve** no líder (líder gerado e ainda não
+  enviado) só roda de verdade na geração de 12/2026 — conferir o Marcos e a Sônia depois do lote.

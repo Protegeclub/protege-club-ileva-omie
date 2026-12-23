@@ -8,7 +8,7 @@ import { Banner } from '@/lib/ui/banner'
 import { Botao } from '@/lib/ui/botao'
 import { CardAtalho } from '@/lib/ui/card-atalho'
 import { CardMetrica, calcularTendencia } from '@/lib/ui/card-metrica'
-import { COD_CONSULTOR_COMISSAO_GERENCIAL_PLACAS } from '@/lib/apuracao/comissao-gerencial'
+import { COD_CONSULTOR_COMISSAO_GERENCIAL_PLACAS, comissaoGerencialVigente } from '@/lib/apuracao/comissao-gerencial'
 import { AreaProducaoMensal, BarraAdesoesPorMes, DonutComposicaoConsultor } from '@/lib/ui/graficos-consultor'
 import {
   IconeAdesao,
@@ -49,7 +49,8 @@ export default async function GestorConsultorDetalhePage({
 
   const { ano, mes, equipeAtiva, linhaPropria, linhasEquipe, nomeConsultor, equipeNome, anterior, evolucao } = contexto
   const qs = `ano=${ano}&mes=${mes}&equipe=${equipeAtiva ? 1 : 0}`
-  const mostrarComissaoGerencial = codConsultor === COD_CONSULTOR_COMISSAO_GERENCIAL_PLACAS
+  const mostrarComissaoGerencial =
+    codConsultor === COD_CONSULTOR_COMISSAO_GERENCIAL_PLACAS && comissaoGerencialVigente(ano, mes)
 
   if (!linhaPropria) {
     return (
@@ -72,7 +73,7 @@ export default async function GestorConsultorDetalhePage({
   const totalRecorrencias = linhaPropria.detalhe?.recorrencias?.length ?? 0
   const totalDescontosRastreador = linhaPropria.detalhe?.descontosRastreador?.length ?? 0
   const totalInadimplentes = linhaPropria.detalhe?.inadimplentes?.length ?? 0
-  // Líder de equipe: o nível conta as placas da equipe (ver LIDERES_DE_EQUIPE em bonus-nivel.ts).
+  // Líder de equipe: o nível conta as placas da equipe (ver regrasEquipes em bonus-nivel.ts).
   const nivelGestao = calcularNivelGestao(linhaPropria.detalhe?.bonusNivel?.qtdPlacasAtivadas ?? totalPlacasAtivadas)
   const totalEquipe = linhasEquipe
     .filter((l) => l.cod_equipe === linhaPropria.cod_equipe)

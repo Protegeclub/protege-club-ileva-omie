@@ -48,7 +48,7 @@ export default async function PlanoCarreiraPage({
 
   // `qtdPlacas` = placas do próprio consultor (premiação individual). `qtdPlacasNivel` = base do
   // nível e do bônus por patamar: a equipe inteira quando é líder de equipe, senão igual a
-  // `qtdPlacas` (ver LIDERES_DE_EQUIPE em bonus-nivel.ts).
+  // `qtdPlacas` (ver regrasEquipes em bonus-nivel.ts).
   const qtdPlacas = linhaPropria.detalhe?.placasAtivadas?.length ?? 0
   const bonusNivelSalvo = linhaPropria.detalhe?.bonusNivel
   const qtdPlacasNivel = bonusNivelSalvo?.qtdPlacasAtivadas ?? qtdPlacas
